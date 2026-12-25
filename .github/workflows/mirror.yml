@@ -1,0 +1,19 @@
+name: GSI Downloader
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download from SourceForge
+        run: |
+          curl -L -A "Mozilla/5.0" -o gsi.img.xz "https://sourceforge.net/projects/andyyan-gsi/files/lineage-21-pre-qpr2-td/lineage-21.0-20261220-UNOFFICIAL-arm64_bgN-signed.img.gz/download"
+          ls -lh gsi.img.xz
+      - name: Upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create gsi-downloader gsi.img.xz --title "GSI Downloader" --notes "Downloaded from SourceForge"
+          

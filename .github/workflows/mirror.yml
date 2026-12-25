@@ -1,6 +1,9 @@
-name: GSI Downloader
+name: Mirror GSI
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/mirror.yml"
 permissions:
   contents: write
 jobs:
@@ -9,11 +12,19 @@ jobs:
     steps:
       - name: Download from SourceForge
         run: |
-          curl -L -A "Mozilla/5.0" -o gsi.img.xz "https://sourceforge.net/projects/andyyan-gsi/files/lineage-21-pre-qpr2-td/lineage-21.0-20261220-UNOFFICIAL-arm64_bgN-signed.img.gz/download"
-          ls -lh gsi.img.xz
+          FILE="lineage-21.0-20261220-UNOFFICIAL-arm64_bgN-signed.img.gz"
+          URL="https://sourceforge.net/projects/andyyan-gsi/files/lineage-21-pre-qpr2-td/lineage-21.0-20261220-UNOFFICIAL-arm64_bgN-signed.img.gz/download"
+          wget -O "$FILE" "$URL"
+          file "$FILE"
+          ls -lh "$FILE"
+          test "$(stat -c%s "$FILE")" -gt 104857600
       - name: Upload to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create gsi-downloader gsi.img.xz --title "GSI Downloader" --notes "Downloaded from SourceForge"
-          
+          FILE="lineage-21.0-20261220-UNOFFICIAL-arm64_bgN-signed.img.gz"
+          gh release create gsi-downloader "$FILE" \
+            --repo "${{ github.repository }}" \
+            --title "GSI Downloader" \
+            --notes "Downloaded from SourceForge" \
+            --clobber
